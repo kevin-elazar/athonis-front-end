@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
 import { Package, Route as RouteIcon, Search, UserPlus } from "lucide-react";
 import { Sidebar } from "@/components/layout/sidebar";
 import { Topbar } from "@/components/layout/topbar";
@@ -100,6 +101,7 @@ export function AppShell({
   }
 
   const router = useRouter();
+  const queryClient = useQueryClient();
   const pathname = usePathname();
   const { data: orders } = useOrders();
   const activeNavItem = NAV_ITEMS.find(
@@ -114,6 +116,8 @@ export function AppShell({
 
   async function handleUserMenuSelect(value: string) {
     if (value === "logout") {
+      // Nada do usuário que saiu pode ficar em memória para o próximo login.
+      queryClient.clear();
       await logout();
       return;
     }

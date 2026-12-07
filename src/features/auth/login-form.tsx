@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useForm } from "react-hook-form";
+import { useQueryClient } from "@tanstack/react-query";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Eye, EyeOff, Lock, Mail } from "lucide-react";
@@ -21,6 +22,7 @@ const SOCIAL_PROVIDERS = [
 
 export function LoginForm() {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const searchParams = useSearchParams();
   const [formError, setFormError] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
@@ -40,6 +42,9 @@ export function LoginForm() {
       return;
     }
 
+    // O cache é do usuário anterior: sem limpar, o painel mostra os dados
+    // de outra empresa até a próxima busca.
+    queryClient.clear();
     const redirectTo = safeRedirectPath(searchParams.get("redirect"));
     router.push(redirectTo);
     router.refresh();

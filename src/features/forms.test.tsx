@@ -18,6 +18,13 @@ const lookupCep = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/api/cep", () => ({ lookupCep }));
 
 import { LoginForm } from "./auth/login-form";
+import { createQueryWrapper } from "@/test/query-wrapper";
+
+let cacheDoLogin = createQueryWrapper();
+function renderLogin() {
+  cacheDoLogin = createQueryWrapper();
+  return render(<LoginForm />, { wrapper: cacheDoLogin.Wrapper });
+}
 import { CustomerForm } from "./customers/customer-form";
 import { DriverForm } from "./drivers/driver-form";
 import { VehicleForm } from "./vehicles/vehicle-form";
@@ -81,14 +88,14 @@ beforeEach(() => {
 
 describe("login", () => {
   it("mostra os erros de validação", async () => {
-    render(<LoginForm />);
+    renderLogin();
     await userEvent.click(screen.getByRole("button", { name: /entrar/i }));
     expect(await screen.findByText("Informe um email válido")).toBeInTheDocument();
     expect(login).not.toHaveBeenCalled();
   });
 
   it("mostra a mensagem do servidor e redireciona quando dá certo", async () => {
-    render(<LoginForm />);
+    renderLogin();
     await userEvent.type(screen.getByLabelText("Email"), "admin@athonis.com");
     await userEvent.type(screen.getByLabelText("Senha"), "123");
 
@@ -106,7 +113,7 @@ describe("login", () => {
     async (destino) => {
       busca.query = `redirect=${encodeURIComponent(destino)}`;
       try {
-        render(<LoginForm />);
+        renderLogin();
         await userEvent.type(screen.getByLabelText("Email"), "admin@athonis.com");
         await userEvent.type(screen.getByLabelText("Senha"), "123");
         login.mockResolvedValueOnce({ success: true });
@@ -121,7 +128,7 @@ describe("login", () => {
 
 describe("login: mostrar senha", () => {
   it("o botão de olho alterna entre senha oculta e visível", async () => {
-    render(<LoginForm />);
+    renderLogin();
     const senha = screen.getByLabelText("Senha");
     expect(senha).toHaveAttribute("type", "password");
     await userEvent.click(screen.getByRole("button", { name: "Mostrar senha" }));
