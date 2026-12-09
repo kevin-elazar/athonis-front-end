@@ -189,4 +189,18 @@ describe("execução em campo", () => {
     expect(actions.getFieldOverview).toHaveBeenCalled();
     expect(result.current.semRota.fetchStatus).toBe("idle");
   });
+
+  it("rota em andamento se atualiza sozinha; encerrada não", async () => {
+    const { Wrapper, client } = createQueryWrapper();
+    const intervalo = () =>
+      client.getQueryCache().find({ queryKey: ["route-comparison", "5"] })?.observers[0]?.options
+        .refetchInterval as (q: unknown) => number | false;
+    renderHook(() => field.useRouteComparison("5"), { wrapper: Wrapper });
+    await waitFor(() => expect(intervalo()).toBeTypeOf("function"));
+
+    const comStatus = (status: string) => ({ state: { data: { route: { status } } } });
+    expect(intervalo()(comStatus("active"))).toBe(field.LIVE_REFRESH_MS);
+    expect(intervalo()(comStatus("planned"))).toBe(field.LIVE_REFRESH_MS);
+    expect(intervalo()(comStatus("completed"))).toBe(false);
+  });
 });

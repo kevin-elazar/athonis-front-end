@@ -20,6 +20,7 @@ export function rangeForDays(days: number): { from: string; to: string } {
 export function useFieldAnalytics(days: number) {
   return useQuery({
     queryKey: ["field-analytics", days],
+    refetchInterval: INDICATORS_REFRESH_MS,
     queryFn: async () => {
       const range = rangeForDays(days);
       const [overview, drivers, regions, occurrences, routes] = await Promise.all([
@@ -35,20 +36,35 @@ export function useFieldAnalytics(days: number) {
 }
 
 /**
- * `refetchMs` serve à rota em andamento: o trajeto cresce enquanto a tela
- * está aberta. Uma rota encerrada não muda, e não precisa.
+ * Intervalo de atualização das telas que acompanham rota em andamento. O
+ * aplicativo envia o rastro a cada ~20 s; buscar mais rápido que isso só gasta.
  */
-export function useRouteComparison(routeId: string | null, refetchMs?: number) {
+export const LIVE_REFRESH_MS = 10_000;
+
+/** Lista de rotas: muda quando o motorista inicia, dá baixa ou encerra. */
+export const ROUTES_REFRESH_MS = 15_000;
+
+/**
+ * Indicadores (dashboard e execução em campo): cinco chamadas por vez, então
+ * com folga. A API limita 100 chamadas por minuto por endereço, e todas as
+ * chamadas do painel saem do mesmo servidor Next.
+ */
+export const INDICATORS_REFRESH_MS = 30_000;
+
+/**
+ * Enquanto a rota está em andamento, o trajeto e as baixas mudam com a tela
+ * aberta: busca de novo sozinho. Rota planejada também, para virar "em
+ * andamento" quando o motorista sai. Rota encerrada não muda, e não precisa.
+ */
+export function useRouteComparison(routeId: string | null, refetchMs: number = LIVE_REFRESH_MS) {
   return useQuery({
     queryKey: ["route-comparison", routeId],
     queryFn: () => fieldAnalyticsApi.comparison(routeId as string),
     enabled: !!routeId,
-    refetchInterval: refetchMs,
+    refetchInterval: (query) =>
+      query.state.data?.route.status === "completed" ? false : refetchMs,
   });
 }
-
-/** Intervalo de atualização da tela ao vivo. O aplicativo envia o rastro em lotes de até um minuto. */
-export const LIVE_REFRESH_MS = 30_000;
 
 export function useLiveRoutes() {
   return useQuery({

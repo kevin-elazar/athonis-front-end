@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { routesApi } from "@/lib/api/resources";
+import { ROUTES_REFRESH_MS } from "@/features/analytics/field-hooks";
 
 const QUERY_KEY = ["routes"] as const;
 
@@ -15,6 +16,8 @@ export function useRoutes(search?: string) {
   const query = search?.trim().toLowerCase();
   return useQuery({
     queryKey: [...QUERY_KEY, query ?? ""],
+    // O motorista inicia, dá baixa e encerra pelo app: a lista acompanha sem F5.
+    refetchInterval: ROUTES_REFRESH_MS,
     queryFn: () =>
       routesApi.list(
         query
