@@ -17,6 +17,7 @@ import type { RouteComparison } from "@/types/domain";
 import { RouteTrack } from "@/features/tracking/route-track";
 import { useRouteComparison } from "./field-hooks";
 import { formatClock, formatKm, formatMinutes, formatSignedMinutes } from "./format";
+import { stopEvidence } from "./stop-evidence";
 
 /** Planejado × executado de uma rota, parada a parada. */
 export function RouteComparisonDialog({
@@ -152,6 +153,11 @@ function Comparison({ data }: { data: RouteComparison }) {
                       {stop.address}
                     </Text>
                     {stop.notes && <Text size="caption">{stop.notes}</Text>}
+                    {stopEvidence(stop) && (
+                      <Text size="caption" color="muted" data-testid="stop-evidence">
+                        {stopEvidence(stop)}
+                      </Text>
+                    )}
                   </td>
                   <td className="px-3 py-2 text-right">
                     {route.simulated ? "—" : formatClock(stop.plannedArrival)}

@@ -369,7 +369,17 @@ export type RouteComparisonStop = {
   /** Onde o entregador estava ao dar a baixa — pode não ser o endereço. */
   recordedLat: number | null;
   recordedLng: number | null;
+  /** Primeira leitura de GPS no raio do endereço: prova da chegada, mesmo sem toque. */
+  detectedArrival: string | null;
+  /** Última leitura de GPS no endereço antes de sair. */
+  detectedDeparture: string | null;
+  /** manual (toque), auto (registrada pelo app), detected (só o GPS) ou null. */
+  arrivalSource: StopEventSource | null;
+  /** manual ou suggested (baixa com a hora de saída sugerida pelo app). */
+  completionSource: StopEventSource | null;
 };
+
+export type StopEventSource = "manual" | "auto" | "suggested" | "detected";
 
 export type GeoPoint = { lat: number; lng: number };
 

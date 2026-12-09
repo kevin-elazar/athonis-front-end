@@ -16,6 +16,7 @@ import {
   useLiveRoutes,
   useRouteComparison,
 } from "@/features/analytics/field-hooks";
+import { stopEvidence } from "@/features/analytics/stop-evidence";
 import {
   formatClock,
   formatKm,
@@ -410,6 +411,11 @@ function Percurso({ data }: { data: RouteComparison }) {
                   atendimento {formatMinutes(stop.serviceMin)}
                 </Text>
                 {stop.notes && <Text size="caption">{stop.notes}</Text>}
+                {stopEvidence(stop) && (
+                  <Text size="caption" color="muted">
+                    {stopEvidence(stop)}
+                  </Text>
+                )}
               </Stack>
             ))}
           </Stack>

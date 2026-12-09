@@ -620,6 +620,10 @@ export async function getRouteComparison(routeId: string): Promise<ActionResult<
         lng: item.longitude,
         recordedLat: item.recorded_latitude,
         recordedLng: item.recorded_longitude,
+        detectedArrival: item.detected_arrival ?? null,
+        detectedDeparture: item.detected_departure ?? null,
+        arrivalSource: item.arrival_source ?? null,
+        completionSource: item.completion_source ?? null,
       })),
       path: (data.path ?? []).map((point: any) => ({
         lat: point.latitude,
